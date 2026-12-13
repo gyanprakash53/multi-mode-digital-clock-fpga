@@ -1,228 +1,280 @@
-# Digital Clock System (Stopwatch & Timer)
+# ⏱️ Digital Clock System | FPGA-Based Stopwatch & Timer
 
-**Author:** Gyan Prakash  
+\<p align="center">   \<img src="[https://img.shields.io/badge/HDL-Verilog-blue?style=for-the-badge](https://img.shields.io/badge/HDL-Verilog-blue?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/FPGA-Artix--7-orange?style=for-the-badge](https://img.shields.io/badge/FPGA-Artix--7-orange?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Device-XC7A100T-red?style=for-the-badge](https://img.shields.io/badge/Device-XC7A100T-red?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Tool-Vivado-success?style=for-the-badge](https://img.shields.io/badge/Tool-Vivado-success?style=for-the-badge)" /> \</p>
 
----
-
-## 1. Overview
-This project presents the design and implementation of a **multi-functional digital clock system** on an FPGA. The system supports both **Stopwatch** and **Timer** modes, with user interaction via push buttons and output displayed on a multiplexed **7-segment display** along with LED indicators.
-
-The design is implemented in Verilog HDL and deployed on the Artix-7 CSG324-100T FPGA using :contentReference[oaicite:1]{index=1}.
+\<p align="center">   \<b>A multifunctional FPGA-based digital timing system featuring Stopwatch, Countdown Timer, Lap Tracking, and an interactive 7-segment display.\</b> \</p>
 
 ---
 
-## 2. Objectives
-- Design a dual-mode timing device (Stopwatch and Timer)
-- Implement accurate 1-second timing from a 100 MHz clock
-- Provide user interaction through push buttons
-- Display time using 7-segment multiplexing
-- Implement lap functionality with LED indication
-- Ensure reliable hardware operation using debounce logic
+## 📌 Project Overview
 
----
+The **Digital Clock System** is a multifunctional digital timing device developed using Verilog HDL and implemented on the **Digilent Nexys A7-100T development board**, featuring the AMD/Xilinx Artix-7 XC7A100T FPGA.
 
-## 3. Features
+The system integrates two primary operating modes:
 
-### 3.1 Stopwatch Mode
-- Counts from **00:00 to 99:59**
-- Supports start, pause, and lap capture
-- Lap indication via sequential LEDs
+- **Stopwatch Mode:** Counts elapsed time from 00:00 to 99:59 with start, pause, resume, and lap functionality.
+- **Timer Mode:** Allows users to configure minutes and seconds and performs a countdown with automatic stopping and LED completion indication.
 
-### 3.2 Timer Mode
-- User-defined minutes and seconds
-- Counts down to **00:00**
-- Automatic stop at completion
-- LED blinking indication on completion
+Operating with a 100 MHz onboard clock, the system generates a one-second timing pulse and displays the current time through an eight-digit multiplexed seven-segment display.
 
-### 3.3 Set Mode
-- Configurable timer values
-- Cycles through:
-  - Set seconds
-  - Set minutes
-  - Exit and store values
+A dedicated debounce mechanism ensures reliable push-button interaction, while six individual LEDs provide sequential lap indication.
 
-### 3.4 Lap Functionality
-- Each lap press:
-  - Captures current time
-  - Activates next LED (up to 6)
-- Reset behavior:
-  - Lap press while paused clears all laps and resets time
+## 🖥️ Hardware Implementation
 
-### 3.5 Display System
-- 8-digit multiplexed 7-segment display
-- Displays:
-  - Time (MM:SS)
-  - Mode indicator (S for Stopwatch, t for Timer)
-  - Set mode indicator ("SEt")
+\<p align="center">
+&#x20; \<img src="images/artix7_hardware.jpg" width="85%" alt="Digital Clock System implemented on Digilent Nexys A7-100T Artix-7 FPGA"/>
+\</p>
 
----
+\<p align="center">
+&#x20; \<b>Hardware Platform: Digilent Nexys A7-100T\</b>\<br/>
+&#x20; AMD/Xilinx Artix-7 XC7A100T FPGA | CSG324 Package
+\</p>
 
-## 4. System Architecture
+### Hardware Specifications
 
-### 4.1 High-Level Architecture
-                      +----------------------+
-                      |    Push Buttons      |
-                      | (Mode, Start, etc.) |
-                      +----------+-----------+
-                                 |
-                                 v
-                      +----------------------+
-                      |   Debounce Module    |
-                      +----------+-----------+
-                                 |
-                                 v
-                      +----------------------+
-                      |     Control Unit     |
-                      | (Mode, State, Lap)  |
-                      +----------+-----------+
-                                 |
-               +-----------------+-----------------+
-               |                                   |
-               v                                   v
-   +----------------------+           +----------------------+
-   |    Clock Divider     |           |     Time Counter     |
-   |   (100 MHz → 1 Hz)   |           |   (Min/Sec Logic)    |
-   +----------+-----------+           +----------+-----------+
-               |                                   |
-               +---------------+-------------------+
-                               |
-                               v
-                      +----------------------+
-                      |    Display Logic     |
-                      | (BCD + Multiplexing)|
-                      +----------+-----------+
-                                 |
-                                 v
-                      +----------------------+
-                      | 7-Segment Display    |
-                      +----------------------+
+| Component         | Specification                  |
+| ----------------- | ------------------------------ |
+| Development Board | Digilent Nexys A7-100T         |
+| FPGA Family       | AMD/Xilinx Artix-7             |
+| FPGA Device       | XC7A100T                       |
+| Package           | CSG324                         |
+| Speed Grade       | -1                             |
+| System Clock      | 100 MHz                        |
+| Display           | 8-digit common-anode 7-segment |
+| User Interface    | Push Buttons and Switches      |
+| Output Indicators | 7 LEDs                         |
 
-                                 |
-                                 v
-                      +----------------------+
-                      |    LED Controller    |
-                      | (Lap + Blink Logic) |
-                      +----------------------+
+## ✨ Key Features
 
----
+| Feature              | Description                                             |
+| -------------------- | ------------------------------------------------------- |
+| Dual Operating Modes | Stopwatch and Countdown Timer                           |
+| Stopwatch            | Counts from 00:00 to 99:59                              |
+| Countdown Timer      | User-configurable minutes and seconds                   |
+| Start / Pause        | Start, resume and pause timing                          |
+| Lap Tracking         | Captures lap time and activates six LEDs sequentially   |
+| Timer Completion     | Automatic stop at 00:00                                 |
+| LED Notification     | All seven LEDs blink on timer completion                |
+| Time Configuration   | Independently configure seconds and minutes             |
+| Display              | 8-digit multiplexed seven-segment display               |
+| Button Debouncing    | Synchronization, stability filtering and edge detection |
+| Clock Generation     | 100 MHz to 1 Hz timing pulse                            |
 
-### 4.2 Module Description
+## 🏗️ System Architecture
 
-#### Main Module (`digital_watch`)
-- Integrates all subsystems
-- Handles input/output interfacing
-- Controls system states and signals
+The design follows a modular synchronous digital architecture.
 
-#### Clock Divider
-- Generates a **1-second tick** from a 100 MHz clock
-- Uses a counter-based approach
+```mermaid
+flowchart TD
+    A["100 MHz FPGA Clock"] --> B["Clock & Timing Logic"]
+    C["Push Button Inputs"] --> D["Debounce Modules"]
+    D --> E["Control Logic"]
+    B --> F["Timekeeping Unit"]
+    E --> F
+    F --> G["Stopwatch / Timer Counters"]
+    G --> H["BCD Conversion"]
+    H --> I["Display Multiplexer"]
+    I --> J["8-Digit 7-Segment Display"]
+    E --> K["Lap Controller"]
+    F --> K
+    K --> L["Six Lap LEDs"]
+    F --> M["Timer Completion Logic"]
+    M --> N["LED Blinking Controller"]
+```
 
-#### Control Unit
-- Manages:
-  - Mode switching
-  - Running state (start/pause)
-  - Set mode transitions
-  - Lap operations
+### Functional Modules
 
-#### Time Counter
-- Implements:
-  - Stopwatch (count-up)
-  - Timer (count-down)
-- Handles:
-  - Rollover (59 → 00)
-  - Auto-stop at completion
+| Module          | Function                                                |
+| --------------- | ------------------------------------------------------- |
+| `digital_watch` | Main system integration and control                     |
+| Clock Divider   | Generates a one-second timing pulse                     |
+| Debounce        | Filters mechanical push-button noise                    |
+| Control Logic   | Manages modes, start, pause, set and lap operations     |
+| Time Counter    | Implements stopwatch and countdown operations           |
+| Display Logic   | BCD conversion, digit selection and segment decoding    |
+| LED Controller  | Sequential lap indication and timer completion blinking |
 
-#### Debounce Module
-- Eliminates mechanical button noise
-- Includes:
-  - Synchronization stage
-  - Stability counter (~20 ms)
-  - Edge detection
+## ⚙️ Operating Modes
 
-#### Display Logic
-- Converts binary values to BCD
-- Uses multiplexing (~760 Hz refresh rate)
-- Drives 7-segment display
+### 1. Stopwatch Mode
 
-#### LED Controller
-- Manages:
-  - Lap LEDs (sequential activation)
-  - Blink pattern on timer completion
+- Starts counting from 00:00.
+- Supports start, pause and resume operations.
+- Counts seconds and minutes up to 99:59.
+- Captures lap time when the lap button is pressed during operation.
+- Activates up to six lap LEDs sequentially.
+- Pressing lap while paused resets the displayed time and lap indicators.
 
----
+### 2. Countdown Timer Mode
 
-## 5. Input Controls
+- Allows the user to configure the desired countdown duration.
+- Supports minutes from 00–99 and seconds from 00–59.
+- Counts down automatically at one-second intervals.
+- Stops automatically when the countdown reaches 00:00.
+- Activates a four-cycle LED blinking sequence when the timer completes.
 
-| Input Button | Function |
-|-------------|----------|
-| Mode        | Toggle between Stopwatch and Timer |
-| Start       | Start / Resume / Increment (Set Mode) |
-| Pause       | Pause counting |
-| Lap         | Capture lap or reset (if paused) |
-| Set         | Enter and cycle through set mode |
-| Reset       | System reset |
+### 3. Timer Configuration Mode
 
----
+The SET button cycles through three states:
 
-## 6. Hardware Requirements
-- FPGA Board: Artix-7 CSG324-100T
-- Push Buttons: 6
-- 7-Segment Display (8-digit, common anode)
-- LEDs for lap indication
+1. **Set Seconds:** Increment seconds using the START button.
+2. **Set Minutes:** Increment minutes using the START button.
+3. **Save & Exit:** Store the configured timer values.
 
----
+The display shows the setting indicator along with the configured MM\:SS values.
 
-## 7. Software Requirements
+## 🎮 User Interface & Controls
+
+| Push Button | Function                                 |
+| ----------- | ---------------------------------------- |
+| MODE        | Switch between Stopwatch and Timer       |
+| START       | Start / Resume / Increment setting value |
+| PAUSE       | Pause the current operation              |
+| LAP         | Capture lap or reset when paused         |
+| SET         | Enter and navigate timer configuration   |
+| RESET       | Reset system to initial state            |
+
+### LED Indicators
+
+| LED       | Function                    |
+| --------- | --------------------------- |
+| LED0      | Timer completion indication |
+| LED1–LED6 | Sequential lap indicators   |
+
+## 🖥️ Display Implementation
+
+The system uses an eight-digit common-anode seven-segment display.
+
+**Display characteristics:**
+
+- Active-low anode selection.
+- Active-low segment control.
+- Eight-digit time-multiplexed architecture.
+- Binary-to-BCD conversion for minutes and seconds.
+- Approximate 760 Hz digit refresh frequency.
+
+**Display representations:**
+
+| Operating State | Display    |
+| --------------- | ---------- |
+| Stopwatch       | S MM\:SS   |
+| Timer           | t MM\:SS   |
+| Set Mode        | SEt MM\:SS |
+
+## 🔧 Hardware & Software Requirements
+
+### Hardware
+
+- Digilent Nexys A7-100T development board
+- AMD/Xilinx Artix-7 XC7A100T FPGA
+- 100 MHz onboard clock
+- Eight-digit seven-segment display
+- Push buttons and onboard LEDs
+
+### Software
+
 - Verilog HDL
 - Xilinx Vivado Design Suite
+- Xilinx Design Constraints (XDC)
 
----
+## 🔬 Implementation Workflow
 
-## 8. Implementation Flow
+The design follows a standard FPGA development process.
 
-1. Create project in Vivado  
-2. Add Verilog source files:
-   - `digital_watch.v`
-   - `debounce.v`
-3. Add constraints file (`.xdc`)
-4. Run:
-   - Synthesis
-   - Implementation
-   - Bitstream generation
-5. Program FPGA board
-6. Verify functionality using push buttons
+```mermaid
+flowchart TD
+    A["Design Specification"] --> B["RTL Development"]
+    B --> C["Module Integration"]
+    C --> D["Button Debounce Implementation"]
+    D --> E["XDC Pin Assignment"]
+    E --> F["RTL Synthesis"]
+    F --> G["Implementation"]
+    G --> H["Bitstream Generation"]
+    H --> I["FPGA Programming"]
+    I --> J["Hardware Verification"]
+```
 
----
+### Development Steps
 
-## 9. Project Structure
-Digital_Clock_Project/
+1. Develop the main digital watch module using Verilog HDL.
+2. Implement independent debounce circuits for all push buttons.
+3. Design the one-second clock enable using the 100 MHz system clock.
+4. Implement stopwatch and countdown timer logic.
+5. Develop timer configuration and lap functionality.
+6. Implement BCD conversion and seven-segment multiplexing.
+7. Assign FPGA pins through the XDC constraints file.
+8. Execute synthesis, implementation and bitstream generation in Vivado.
+9. Program the FPGA and validate the system using physical push buttons and display outputs.
+
+## 📂 Repository Structure
+
+```text
+Digital-Clock-System/
 │
-├── digital_watch.v # Main module
-├── debounce.v # Debounce logic
-├── constraints.xdc # Pin mapping
-└── README.md # Documentation
+├── digital_watch.v
+│
+├── constraints.xdc
+│
+├── images/
+│   └── artix7_hardware.jpg
+│
+├── docs/
+│   └── problem_statement.pdf
+│
+└── README.md
+```
+
+## 📊 Design Specifications
+
+| Parameter       | Value                |
+| --------------- | -------------------- |
+| FPGA Device     | XC7A100T             |
+| Package         | CSG324               |
+| Speed Grade     | -1                   |
+| Input Clock     | 100 MHz              |
+| Clock Period    | 10 ns                |
+| Timing Interval | 1 second             |
+| Stopwatch Range | 00:00–99:59          |
+| Timer Range     | 00:00–99:59          |
+| Display Digits  | 8                    |
+| Lap Indicators  | 6                    |
+| Button Debounce | 20 ms                |
+| Display Refresh | Approximately 760 Hz |
+| LED Blink Delay | 200 ms per state     |
+
+## 🚀 Future Enhancements
+
+- Extend the display to HH\:MM\:SS.
+- Implement lap-time storage and retrieval.
+- Introduce UART-based monitoring and external logging.
+- Integrate Bluetooth or IoT connectivity.
+- Explore power and resource optimization.
+
+## 🎯 Engineering Concepts Demonstrated
+
+- RTL Design using Verilog HDL
+- Synchronous Digital Design
+- Clock Division and Clock Enable Generation
+- Finite State Machine Design
+- Counter Architecture
+- Push-Button Synchronization and Debouncing
+- Binary-to-BCD Conversion
+- Seven-Segment Display Multiplexing
+- FPGA Pin Planning and XDC Constraints
+- FPGA Synthesis, Implementation and Hardware Deployment
+
+## 👨‍💻 Author
+
+**Gyan Prakash**
+
+VLSI Design | FPGA Development | RTL Design | Digital Electronics
+
+Interested in FPGA Architecture, Digital Design, ASIC Physical Design and Hardware Innovation.
 
 ---
 
-## 10. Key Design Considerations
-- Accurate time generation using high-frequency clock division
-- Robust input handling through debounce logic
-- Efficient display using multiplexing
-- Modular and scalable design approach
-- Clear separation of control and data paths
-
----
-
-## 11. Future Enhancements
-- Add hour format (HH:MM:SS)
-- Store and display lap history
-- UART/Bluetooth interface for external logging
-- Integration with embedded or IoT systems
-- Power optimization techniques
-
----
-
-## 12. Conclusion
-The project demonstrates a complete FPGA-based digital timing system integrating control logic, timekeeping, display driving, and user interaction. It highlights practical implementation of synchronous design principles and modular Verilog architecture suitable for real-world embedded applications.
-
----
+\<p align="center">
+&#x20; \<b>Designed with Verilog HDL. Implemented on Artix-7 FPGA.\</b>
+&#x20; \<br/>
+&#x20; \<i>From RTL design to real hardware implementation.\</i>
+\</p>
