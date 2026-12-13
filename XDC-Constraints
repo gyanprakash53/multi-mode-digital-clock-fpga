@@ -1,0 +1,86 @@
+# Final xdc code
+# =================================================================================
+# XDC Constraints for the digital_watch Module (6 Lap LEDs Version)
+# Target Board: Digilent Nexys A7-100T (or similar)
+# Target Device: xc7a100tcsg324-1
+# =================================================================================
+
+# =================================================================================
+# 1. System Clock and Reset
+# =================================================================================
+set_property PACKAGE_PIN E3 [get_ports clk]
+set_property IOSTANDARD LVCMOS33 [get_ports clk]
+create_clock -period 10.000 -name sys_clk_pin -waveform {0.000 5.000} [get_ports clk]
+
+# System Reset (using a slide switch is recommended, e.g., SW0)
+set_property PACKAGE_PIN J15 [get_ports reset]
+set_property IOSTANDARD LVCMOS33 [get_ports reset]
+
+# =================================================================================
+# 2. Push Button Inputs
+# =================================================================================
+set_property PACKAGE_PIN M18 [get_ports btn_mode]  ; # BTNU
+set_property IOSTANDARD LVCMOS33 [get_ports btn_mode]
+
+set_property PACKAGE_PIN N17 [get_ports btn_start] ; # BTNC
+set_property IOSTANDARD LVCMOS33 [get_ports btn_start]
+
+set_property PACKAGE_PIN P18 [get_ports btn_pause] ; # BTND
+set_property IOSTANDARD LVCMOS33 [get_ports btn_pause]
+
+set_property PACKAGE_PIN P17 [get_ports btn_lap]   ; # BTNL
+set_property IOSTANDARD LVCMOS33 [get_ports btn_lap]
+
+set_property PACKAGE_PIN M17 [get_ports btn_set]   ; # BTNR
+set_property IOSTANDARD LVCMOS33 [get_ports btn_set]
+
+# =================================================================================
+# 3. LED Outputs (Total 7 LEDs)
+# =================================================================================
+# Main LED for timer completion blink
+set_property PACKAGE_PIN H17 [get_ports led]      ; # LED0
+set_property IOSTANDARD LVCMOS33 [get_ports led]
+
+# Lap indicator LEDs (LED1 to LED6)
+set_property PACKAGE_PIN K15 [get_ports led_lap]   ; # LED1
+set_property IOSTANDARD LVCMOS33 [get_ports led_lap]
+
+set_property PACKAGE_PIN J13 [get_ports led_lap2]  ; # LED2
+set_property IOSTANDARD LVCMOS33 [get_ports led_lap2]
+
+set_property PACKAGE_PIN N14 [get_ports led_lap3]  ; # LED3
+set_property IOSTANDARD LVCMOS33 [get_ports led_lap3]
+
+set_property PACKAGE_PIN R18 [get_ports led_lap4]  ; # LED4
+set_property IOSTANDARD LVCMOS33 [get_ports led_lap4]
+
+set_property PACKAGE_PIN V17 [get_ports led_lap5]  ; # LED5
+set_property IOSTANDARD LVCMOS33 [get_ports led_lap5]
+
+set_property PACKAGE_PIN U17 [get_ports led_lap6]  ; # LED6
+set_property IOSTANDARD LVCMOS33 [get_ports led_lap6]
+
+# =================================================================================
+# 4. 7-Segment Display Outputs
+# =================================================================================
+# Segments (a-g)
+set_property PACKAGE_PIN T10 [get_ports {seg[0]}]  ; # seg a
+set_property PACKAGE_PIN R10 [get_ports {seg[1]}]  ; # seg b
+set_property PACKAGE_PIN K16 [get_ports {seg[2]}]  ; # seg c
+set_property PACKAGE_PIN K13 [get_ports {seg[3]}]  ; # seg d
+set_property PACKAGE_PIN P15 [get_ports {seg[4]}]  ; # seg e
+set_property PACKAGE_PIN T11 [get_ports {seg[5]}]  ; # seg f
+set_property PACKAGE_PIN L18 [get_ports {seg[6]}]  ; # seg g
+set_property IOSTANDARD LVCMOS33 [get_ports {seg[*]}]
+
+# Anodes (active low)
+set_property PACKAGE_PIN J17 [get_ports {an[0]}]
+set_property PACKAGE_PIN J18 [get_ports {an[1]}]
+set_property PACKAGE_PIN T9  [get_ports {an[2]}]
+set_property PACKAGE_PIN J14 [get_ports {an[3]}]
+set_property PACKAGE_PIN P14 [get_ports {an[4]}]
+set_property PACKAGE_PIN T14 [get_ports {an[5]}]
+set_property PACKAGE_PIN K2  [get_ports {an[6]}]
+set_property PACKAGE_PIN U13 [get_ports {an[7]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {an[*]}]
+
